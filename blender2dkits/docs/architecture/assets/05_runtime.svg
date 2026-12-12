@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="794" viewBox="0 0 1200 794" role="img" aria-labelledby="title desc">
+  <title id="title">一个镜头如何进入 Blender</title>
+  <desc id="desc">可以直接写算法，也可以按需检索能力。受管代码在授权后执行，作品与运行证据分别交付。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" orient="auto" refX="6.5" refY="4"><path d="M0 0 L7 4 L0 8 Z" fill="#54718c"/></marker>
+  </defs>
+  <g font-family="Segoe UI, PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <rect x="0" y="0" width="1200" height="794" rx="0" fill="#f6f8fa" stroke="none"/>
+  <rect x="40" y="34" width="7" height="60" rx="2" fill="#007663" stroke="none"/>
+  <text x="65" y="55" font-size="15" font-weight="700" fill="#007663" text-anchor="start" font-family="Consolas, monospace">BLENDER 2D KITS    /    RUNTIME     +     05</text>
+  <text x="63" y="94" font-size="31" font-weight="700" fill="#15273e" text-anchor="start">一个镜头如何进入 Blender</text>
+  <text x="1158" y="75" font-size="17" font-weight="600" fill="#496177" text-anchor="end">当前实现   ·   0.1 开发版</text>
+  <rect x="40" y="118" width="1120" height="1" rx="0" fill="#ced8e1" stroke="none"/>
+  <rect x="40" y="142" width="544" height="133" rx="12" fill="#dff3ed" stroke="none"/>
+  <rect x="61" y="163" width="35" height="35" rx="8" fill="#006352" stroke="none"/>
+  <text x="78" y="188" font-size="21" font-weight="700" fill="white" text-anchor="middle" font-family="Consolas, monospace">A</text>
+  <text x="109" y="189" font-size="23" font-weight="700" fill="#006352" text-anchor="start">直接写算法</text>
+  <text x="62" y="225" font-size="19" font-weight="400" fill="#15273e" text-anchor="start">用普通 Python 验证输入与单帧输出</text>
+  <text x="62" y="254" font-size="17" font-weight="600" fill="#006352" text-anchor="start" font-family="Consolas, monospace">NumPy   /   compute.evaluate</text>
+  <rect x="616" y="142" width="544" height="133" rx="12" fill="#e5edf9" stroke="none"/>
+  <rect x="637" y="163" width="35" height="35" rx="8" fill="#265280" stroke="none"/>
+  <text x="654" y="188" font-size="21" font-weight="700" fill="white" text-anchor="middle" font-family="Consolas, monospace">B</text>
+  <text x="685" y="189" font-size="23" font-weight="700" fill="#265280" text-anchor="start">按需查找已有能力</text>
+  <text x="638" y="225" font-size="19" font-weight="400" fill="#15273e" text-anchor="start">CLI 和 MCP 读取静态索引与声明</text>
+  <text x="638" y="254" font-size="17" font-weight="600" fill="#265280" text-anchor="start" font-family="Consolas, monospace">b2d search   /   show   /   doc</text>
+  <path d="M312 275 V349" stroke="#54718c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M888 275 V349" stroke="#54718c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="336" y="295" width="212" height="33" rx="12" fill="#f6f8fa" stroke="none"/>
+  <text x="333" y="318" font-size="17" font-weight="600" fill="#496177" text-anchor="start">数组、函数或序列</text>
+  <text x="908" y="318" font-size="17" font-weight="600" fill="#496177" text-anchor="start">选包、核对来源与授权</text>
+  <rect x="40" y="355" width="1120" height="174" rx="12" fill="#15273e" stroke="none"/>
+  <text x="65" y="393" font-size="23" font-weight="700" fill="white" text-anchor="start">Blender 后台进程</text>
+  <text x="1134" y="392" font-size="17" font-weight="500" fill="#bbd0e2" text-anchor="end">正式出片由外部 farm 调度</text>
+  <rect x="64" y="413" width="330" height="92" rx="9" fill="#243e59" stroke="none"/>
+  <text x="83" y="449" font-size="20" font-weight="700" fill="white" text-anchor="start">接入算法与插件</text>
+  <text x="83" y="482" font-size="17" font-weight="500" fill="#92e7ce" text-anchor="start" font-family="Consolas, monospace">fx  /  plugins</text>
+  <text x="414" y="468" font-size="25" font-weight="600" fill="#c2d6e8" text-anchor="middle">→</text>
+  <rect x="434" y="413" width="330" height="92" rx="9" fill="#243e59" stroke="none"/>
+  <text x="453" y="449" font-size="20" font-weight="700" fill="white" text-anchor="start">组织图层与时间</text>
+  <text x="453" y="482" font-size="17" font-weight="500" fill="#92e7ce" text-anchor="start" font-family="Consolas, monospace">core  /  comp  /  anim</text>
+  <text x="784" y="468" font-size="25" font-weight="600" fill="#c2d6e8" text-anchor="middle">→</text>
+  <rect x="804" y="413" width="330" height="92" rx="9" fill="#243e59" stroke="none"/>
+  <text x="823" y="449" font-size="20" font-weight="700" fill="white" text-anchor="start">烘焙与渲染</text>
+  <text x="823" y="482" font-size="17" font-weight="500" fill="#92e7ce" text-anchor="start" font-family="Consolas, monospace">bake  /  core.render</text>
+  <path d="M312 529 V567" stroke="#54718c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="40" y="572" width="544" height="130" rx="11" fill="#ffffff" stroke="#cfdae3"/>
+  <text x="64" y="611" font-size="22" font-weight="700" fill="#15273e" text-anchor="start">作品与工程</text>
+  <text x="64" y="648" font-size="19" font-weight="400" fill="#15273e" text-anchor="start">按脚本保存 .blend、序列或成片</text>
+  <text x="64" y="680" font-size="17" font-weight="400" fill="#496177" text-anchor="start">可继续调整图层、参数与关键帧</text>
+  <path d="M888 529 V567" stroke="#54718c" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="616" y="572" width="544" height="130" rx="11" fill="#ffffff" stroke="#cfdae3"/>
+  <text x="640" y="611" font-size="22" font-weight="700" fill="#15273e" text-anchor="start">运行证据</text>
+  <text x="640" y="648" font-size="19" font-weight="400" fill="#15273e" text-anchor="start">b2d run 为每次执行分配 run_id</text>
+  <text x="640" y="680" font-size="17" font-weight="400" fill="#496177" text-anchor="start">用记录和工程锁检查版本、输入与产物</text>
+  <rect x="40" y="723" width="1120" height="52" rx="9" fill="#dff3ed" stroke="none"/>
+  <text x="63" y="756" font-size="18" font-weight="600" fill="#006352" text-anchor="start">复盘后由人选择可复用的部分，经审阅后再封装和分享。接收者独立决定是否启用。</text>
+  </g>
+</svg>

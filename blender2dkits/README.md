@@ -10,12 +10,16 @@
 
 <p>
   <a href="./README.zh-CN.md"><strong>简体中文</strong></a> ·
-  <a href="./skill/SKILL.md"><strong>Agent Quickstart (SKILL.md)</strong></a> ·
+  <a href="./docs/agent-plugins.md"><strong>Install for Codex or Claude Code</strong></a> ·
+  <a href="./AGENTS.md"><strong>Agent instructions</strong></a> ·
+  <a href="docs/creation-guide.md">Agent creation guide</a> ·
+  <a href="./docs/README.md">Guides by task</a> ·
+  <a href="./ARCHITECTURE.md">Architecture</a> ·
   <a href="#three-pillars">Three Pillars</a> ·
   <a href="./docs/API.md">API Reference</a> ·
-  <a href="./docs/techniques.md">Technique packs and shot breakdown</a> ·
-  <a href="./docs/remotion.md">Remotion Mapping</a> ·
-  <a href="./docs/translate.md">242 FX Table</a> ·
+  <a href="docs/reference/authoring/techniques.md">Technique packs and shot breakdown</a> ·
+  <a href="docs/reference/authoring/remotion.md">Remotion Mapping</a> ·
+  <a href="./docs/translate.md">244 FX Table</a> ·
   <a href="./docs/install.md">Install</a>
 </p>
 
@@ -23,8 +27,8 @@
   <img src="https://img.shields.io/badge/Blender-5.3-111113?style=flat-square&logo=blender&logoColor=FF4D1A" alt="Blender 5.3">
   <img src="https://img.shields.io/badge/Python-3.13%20Headless-334155?style=flat-square&logo=python&logoColor=white" alt="Python 3.13 Headless">
   <img src="https://img.shields.io/badge/Remotion%20Port-0.24%20MAE%20%2F%20255-FF4D1A?style=flat-square" alt="Remotion Port 0.24 MAE">
-  <img src="https://img.shields.io/badge/Tests-62%20Suites-111113?style=flat-square" alt="62 Test Suites">
-  <img src="https://img.shields.io/badge/FX%20table-242%20rows%20%7C%20179%20kit%20%7C%2043%20native%20%7C%2020%20custom-334155?style=flat-square" alt="242 rows: 179 kit, 43 native, 20 custom">
+  <img src="https://img.shields.io/badge/Baseline-62%20Suites-111113?style=flat-square" alt="Historical 62-suite baseline">
+  <img src="https://img.shields.io/badge/FX%20table-244%20rows%20%7C%20195%20kit%20%7C%2030%20native%20%7C%2019%20custom-334155?style=flat-square" alt="244 rows: 195 kit, 30 native, 19 custom">
   <img src="https://img.shields.io/badge/License-GPL--3.0--or--later-64748B?style=flat-square" alt="GPL-3.0-or-later">
 </p>
 
@@ -32,9 +36,47 @@
 
 ---
 
+## Install for Codex or Claude Code
+
+Use Blender 2D Kits from any project. Install Git, Node.js 18+ and Python 3.13+, then run **one** of the following blocks in a terminal. No separate clone or MCP configuration is needed. Blender 5.3 is needed for scene work.
+
+**Codex**
+
+```sh
+codex plugin marketplace add https://github.com/Pandluto/blender-2d-kits.git
+codex plugin add blender2dkits@pandluto-kits
+```
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add https://github.com/Pandluto/blender-2d-kits.git
+claude plugin install blender2dkits@pandluto-kits
+```
+
+Start a new session and try this without rendering.
+
+> Use the blender2dkits MCP tool `show` with `ref=compute.evaluate`. Return its signature without starting Blender.
+
+You should see `compute.evaluate(fn, rgba, params, *, frame, frame_start, fps, precision)`. Review local scripts before approving `run`. [Desktop clients, verification, updates and troubleshooting](docs/agent-plugins.md) · [Manual MCP setup](docs/mcp.md)
+
+## Find code by creative task
+
+| Task | Start here |
+|---|---|
+| Animate type or choreograph layers | [2D motion](src/motion) · [Lettering pack](docs/channels.md#2d-motion) |
+| Switch from shot A to shot B | [Wipes and dissolves](src/transitions) · [Two-shot transitions](docs/channels.md#transitions) |
+| Change a layer’s appearance | [2D effects](src/effects_2d) · [Paper and ink](docs/channels.md#2d-effects) |
+| Build an overlay or light a set | [UI and HUD](docs/channels.md#ui-hud) · [Scene lighting](docs/channels.md#scene-lighting) |
+| Apply a complete art direction or study a reference | [REION](docs/channels.md#style-acid-editorial) · [All These Nights breakdown](docs/studies/all-these-nights.md) |
+
+[Source map](src/README.md) · [Runnable examples](examples/README.md) · [Optional packs and migration](docs/channels.md)
+
 ## Why `blender2dkits`?
 
-Build motion graphics in Python, render selected frames in headless Blender, and hand the editable `.blend` to a designer. Layer positions use pixels and animation uses frame numbers.
+Design a shot in Python, render selected frames in headless Blender, and hand an editable `.blend` to a designer. The kit handles layers, timing and rendering. An agent can [try an original NumPy algorithm](docs/reference/procedural/compute.md), [find a reusable capability](docs/reference/extensions/discovery.md) or combine both. After review, the author decides what to [share as an offline plugin](docs/packages.md).
+
+[Current features and pilots](docs/architecture/CURRENT.md) · [CLI](docs/cli.md) · [MCP setup](docs/mcp.md) · [Authoring plugins](docs/authoring-plugins.md)
 
 | Starting point | What you can bring into Blender |
 |---|---|
@@ -44,12 +86,14 @@ Build motion graphics in Python, render selected frames in headless Blender, and
 
 ```mermaid
 flowchart LR
-    A["Prompt / Remotion / Three.js / DaVinci OFX"] --> B["Coding Agent\nDeclarative Python"]
-    B --> C["Blender Headless\n-b --factory-startup"]
-    C --> D["PNG/MP4 Output + check / similarity + readback"]
-    D -->|Revise and render again| B
-    C --> E["Native .blend Project\nwith reusable node groups"]
-    E --> F["Human GUI Polish / True 3D Expansion"]
+    A["Shot intent"] --> B["Custom algorithm or artwork"]
+    A --> C["Existing plugin or technique"]
+    B --> D["Kit layers and timeline"]
+    C --> D
+    D --> E["Blender render and editable .blend"]
+    E --> F["Review the result and run record"]
+    F -->|Revise| A
+    F -->|Author approves sharing| G["Offline plugin ZIP"]
 ```
 
 ## Three Pillars
@@ -58,28 +102,27 @@ flowchart LR
 
 Stack text, artwork, gradients and SVG paths in a pixel-coordinate scene with 17 blend modes. Key layer transforms, masks and effect parameters. Use `readback.describe` to inspect the stack and `check` to measure rendered pixels.
 
-For glitch work, use `fx.band_tear` with a frame table of bands or rectangles, `fx.pixel_sort` to sort by row luminance, and `fx.pixel_stretch` for moving smear trails. [Stretch effects](docs/stretch.md)
+For glitch work, use `fx.band_tear` with a frame table of bands or rectangles, `fx.pixel_sort` to sort by row luminance, and `fx.pixel_stretch` for moving smear trails. [Stretch effects](docs/reference/effects_2d/stretch.md)
 
 ### 2. Translate effects by name
 
-The table covers **242** After Effects, Resolve and Fusion entries. Of these, **179** use kit calls, **43** describe native Blender mechanisms and **20** need custom code. Try `translate.explain("Ink reveal")` for an ordered recipe. Use the bake stage to register a NumPy implementation of a per-frame effect. [Translation table](docs/translate.md) · [Effect porting guide](docs/porting.md)
+The table covers **244** After Effects, Resolve and Fusion entries. Of these, **195** use kit calls, **30** describe native Blender mechanisms and **19** need custom code. Try `translate.explain("Ink reveal")` for an ordered recipe. Use the bake stage to register a NumPy implementation of a per-frame effect. [Translation table](docs/translate.md) · [Effect porting guide](docs/reference/authoring/porting.md)
 
 ### 3. Bring Remotion and Three.js work into Blender
 
-Use the Remotion mappings for easing, springs, sequencing and colour interpolation. Import a glTF scene with `gltf.gltf_layer` or adapt a supported shader with `glsl.convert`. [Remotion mappings](docs/remotion.md) · [glTF layers](docs/gltf.md)
+Use the Remotion mappings for easing, springs, sequencing and colour interpolation. Import a glTF scene with `gltf.gltf_layer` or adapt a supported shader with `glsl.convert`. [Remotion mappings](docs/reference/authoring/remotion.md) · [glTF layers](docs/reference/scene_3d/gltf.md)
 
-Use `layer3d.scene_layer` when a shot depends on perspective. It renders a private 3D scene as an RGBA sequence layer. Builders cover volume clouds, glass, Ocean water and lit artwork. The camera supports depth of field and `camera_dolly_zoom`. [3D layer guide](docs/layer3d.md)
+Use `layer3d.scene_layer` when a shot depends on perspective. It renders a private 3D scene as an RGBA sequence layer. Builders cover volume clouds, glass, Ocean water and lit artwork. The camera supports depth of field and `camera_dolly_zoom`. [3D layer guide](docs/reference/scene_3d/layer3d.md)
 
 ## Quick Start
 
-Name the checkout `blender2dkits` and run these commands from its root. Install Blender 5.3. The text example also needs Node, sharp and a locally installed font. [Installation](docs/install.md) · [Agent quickstart](skill/SKILL.md)
+From a checkout named `blender2dkits`, inspect a creative interface with Python 3.13+. This step works without Blender. For an installed [local npm package](docs/install.md#本地-npm-包), use the `b2d` launcher in place of `python tools/b2d.py`.
 
 ```sh
-python tools/run.py skill/examples/01_minimal.py
-python tools/run_all.py --quick
-python tools/run_all.py --list
-python tools/run_all.py
+python tools/b2d.py show compute.evaluate
 ```
+
+To build and render a scene, [install Blender 5.3](docs/install.md) and follow the [rendering guide](docs/reference/rendering/render.md#first-use). Try `python tools/run.py examples/01_minimal.py` for a development example. The text demo below also needs Node.js, sharp and a local font.
 
 Save the sample as `demo.py` and run `python tools/run.py demo.py`. Replace the font with one installed on your machine.
 
@@ -121,11 +164,11 @@ core.save("demo.blend")
 4. The gate blocks delivery. `review.review` raises `review.ReviewFailed` on FAIL, INCOMPLETE or ESCALATE (diagnostic callers pass `explore=True`). Deliver only with a `PASS.json` certificate. After 20 minutes of fixes, or two non-improving reviews of the same spot, the gate returns ESCALATE: send `ESCALATION.md` and its key frames to the user and stop.
 5. Look before you judge. Answer the gate-chosen subject quiz (count, spikes, regular/symmetric, colours, strokes) for each side. Then run the two-pass blind review: an independent reviewer annotates the images, the main agent challenges the claims with `python -m blender2dkits.review subjects A.png B.png --out DIR`, and the same reviewer re-measures every geometric claim. Only a pass 2 that matches the measurements counts.
 
-[Recreation workflow](docs/recreation-workflow.md) · [Review commands and outputs](docs/review.md)
+[Recreation workflow](docs/recreation-workflow.md) · [Review commands and outputs](docs/reference/inspection/review.md)
 
 ## Verification
 
-The quick run selects 19 suites. The full runner discovers 62. These figures are recorded measurements for individual fixtures. In Blender 5.3 all 62 suites pass on Windows. On macOS the 6 suites that need fonts or private data skip, and the rest pass. [Detailed status and acceptance tables](docs/STATUS.md)
+The original Blender 5.3 baseline covered 62 suites on Windows. On macOS, six suites requiring fonts or private data were skipped. The full regression suite runs in the development repository. See [current implementation status](docs/architecture/CURRENT.md) for the scope of the plugin pilots. [Detailed status and acceptance tables](docs/STATUS.md)
 
 | Fixture | Recorded result |
 |---|---|
@@ -135,16 +178,16 @@ The quick run selects 19 suites. The full runner discovers 62. These figures are
 | Six wipes | Pixel difference ≤ 0.62 code levels |
 
 <details>
-<summary>Full 62-suite inventory</summary>
+<summary>Historical 62-suite baseline</summary>
 
 `anim`, `anim_more`, `audio`, `bake`, `bars_color`, `blend_modes`, `blur`, `catalog`, `check`, `clear_keys`, `comp`, `core`, `core_helpers`, `curves`, `dash_morph`, `dissolvefx`, `distortfx`, `easing`, `fx`, `fx_light`, `fx_more`, `genfx`, `glsl`, `gltf`, `gradefx`, `grain`, `groups`, `halftone`, `interop`, `keys_api`, `layer3d`, `lookfx`, `marks`, `mask`, `mask_ops`, `motionfx`, `parallax`, `particles`, `pathops`, `pingpong`, `pixelate`, `platform`, `platform_api`, `plugins`, `readback`, `readback_diff`, `readback_more`, `review`, `sequence`, `shape`, `similarity`, `stretch`, `stretchfx`, `stylefx`, `svg`, `text`, `text2`, `text_glyphs`, `translate`, `translate_data`, `video`, `wipes`
 
-Some checks need optional fonts, reference data or external tools. [Suite requirements](docs/install.md#哪些测试在没有作者私有数据的机器上能跑)
+Some checks need optional fonts, reference data or external tools. [Suite requirements](docs/install.md)
 
 </details>
 
 ## Architecture & Docs
 
-`catalog.TIERS` groups modules under `core`, `effects`, `text`, `media` and `review`. Use the API reference to find call signatures. The status page records calibration limits, text rendering dependencies and optional test inputs. [API reference](docs/API.md) · [Architecture](ARCHITECTURE.md) · [Conventions](CONTRACT.md) · [Detailed status](docs/STATUS.md)
+See [how the runtime fits together](ARCHITECTURE.md) and [which interfaces are available](docs/architecture/CURRENT.md). `catalog.TIERS` groups Python modules by topic. [API reference](docs/API.md) · [Conventions](CONTRACT.md) · [Detailed status](docs/STATUS.md)
 
 Licensed under [GPL-3.0-or-later](LICENSE).

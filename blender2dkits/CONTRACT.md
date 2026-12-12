@@ -1,3 +1,6 @@
+> Developer test commands require the separate development checkout.
+> 涉及 `tests/` 或 `tools/run_all.py` 的命令仅适用于开发仓。
+
 # Blender 2D Kits for Agent: contract (package `blender2dkits`)
 
 The one thing that sets it apart: a person directing a coding agent should find 2D motion work in Blender easy to
@@ -35,7 +38,7 @@ for layered 2D motion graphics in Blender 5.3. It is driven by scripts first (ag
 ## Keyframe functions (one convention)
 
 `key_<thing>(target, <value(s)>, frame, curve=None)` for every function that keys a value (`core.key_*`, `Mask.key_*`, `shape.key_*`,
-`anim.key_*`, `fx.Handle.key`); table in `docs/anim.md`.
+`anim.key_*`, `fx.Handle.key`); table in `docs/reference/motion/anim.md`.
 - **Order.** Target first, then the value(s), then `frame`, then options (`curve=`; `anchor=` for `anim.key_*`). A selector that names which
   part of the target is keyed (`shape.key_color`'s `'fill'`, `shape.key_stop`'s index) belongs to the target and comes first.
 - **Many optional values** (ring, line, mask window, gradient centre / radius / stops): pass them by keyword and give `frame=` by keyword

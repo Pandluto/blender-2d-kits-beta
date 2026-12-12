@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "studio/velocity-inheritance",
+  "version": "1.0.0",
+  "docs": "README.md",
+  "capabilities": [
+    {
+      "id": "carry_speed",
+      "name": "转场动势延续",
+      "type": "knowledge",
+      "summary": "在镜头交接处保持视觉锚点的运动方向和速度，再按下一个镜头的节拍减速。",
+      "keywords": ["速度连续", "转场", "动势", "velocity inheritance"]
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+[
+  {
+    "ref": "kit/core#compute_evaluate",
+    "name": "compute.evaluate",
+    "signature": "compute.evaluate(fn, rgba, params, *, frame, frame_start, fps, precision)",
+    "type": "interface",
+    "summary": "Preview your own NumPy algorithm at float32 or rgba8 precision without launching Blender.",
+    "keywords": [
+      "NumPy",
+      "算法",
+      "数学",
+      "像素",
+      "数组",
+      "反射",
+      "浮点",
+      "精度",
+      "单帧",
+      "无场景"
+    ],
+    "runtime": [
+      "numpy"
+    ],
+    "docs": "docs/reference/procedural/compute.md"
+  },
+  {
+    "ref": "kit/core#fx_register",
+    "name": "fx.register",
+    "signature": "fx.register(id, stage, params=(), doc='', factory=None, *, frame_dependent=True, version=0)",
+    "type": "interface",
+    "summary": "Register a custom image or compositor effect.",
+    "keywords": [
+      "算法",
+      "自定义",
+      "数学",
+      "特效",
+      "注册"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/effects_2d/fx.md"
+  },
+  {
+    "ref": "kit/core#bake_run",
+    "name": "bake.run",
+    "signature": "bake.run(effect, frame_rgba, params=None, frame=1, layer='')",
+    "type": "interface",
+    "summary": "Evaluate a bake effect on a single RGBA array.",
+    "keywords": [
+      "NumPy",
+      "像素",
+      "水面",
+      "反射",
+      "数组",
+      "单帧"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/procedural/bake.md"
+  },
+  {
+    "ref": "kit/core#bake_bake_layer",
+    "name": "bake.bake_layer",
+    "signature": "bake.bake_layer(name, fn, params=None, frames=None, rect=None, z=1, opacity=1.0, blend='normal', effects=None, collection=None, blur=None, soft=None, version=0, frame_dependent=True, scene=None)",
+    "type": "interface",
+    "summary": "Generate a time-varying layer with a frame function.",
+    "keywords": [
+      "NumPy",
+      "生成",
+      "逐帧",
+      "程序化"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/procedural/bake.md"
+  },
+  {
+    "ref": "kit/core#core_image_layer",
+    "name": "core.image_layer",
+    "signature": "core.image_layer(name, path=None, rect=None, z=1, opacity=1.0, blend='normal', effects=None, extension='CLIP', interpolation='Linear', collection=None, blur=None, soft=None, aa=False, pixelate=None, array=None, fit='fill', position=('50%', '50%'))",
+    "type": "interface",
+    "summary": "Place an image or RGBA array on the timeline.",
+    "keywords": [
+      "数组",
+      "图层",
+      "合成",
+      "素材"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/composition/core.md"
+  },
+  {
+    "ref": "kit/core#sequence_sequence_layer",
+    "name": "sequence.sequence_layer",
+    "signature": "sequence.sequence_layer(name, frames, rect, z=1, *, start_frame=1, offset=0, hold='last', opacity=1.0, blend='normal', blur=None, soft=None, numbers=None, effects=None, frame_range=None, extension='CLIP', interpolation='Linear', collection=None)",
+    "type": "interface",
+    "summary": "Animate a precomputed frame sequence.",
+    "keywords": [
+      "外部",
+      "序列",
+      "逐帧"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/media/sequence.md"
+  },
+  {
+    "ref": "kit/core#glsl_glsl_layer",
+    "name": "glsl.glsl_layer",
+    "signature": "glsl.glsl_layer(name, source, rect, frames=None, uniforms=None, textures=None, kind='auto', z=1, opacity=1.0, blend='normal', effects=None, collection=None, blur=None, soft=None, pixelate=None, size=None, output='srgb', keep_alpha=False, start_frame=None, interpolation='CONSTANT', bit_depth=8)",
+    "type": "interface",
+    "summary": "Create a layer from a GLSL shader.",
+    "keywords": [
+      "GLSL",
+      "着色器",
+      "ShaderToy"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/procedural/glsl.md"
+  },
+  {
+    "ref": "kit/core#layer3d_register_builder",
+    "name": "layer3d.register_builder",
+    "signature": "layer3d.register_builder(name, build, *, version=1)",
+    "type": "interface",
+    "summary": "Register a custom 3D scene builder.",
+    "keywords": [
+      "建模",
+      "三维",
+      "场景",
+      "3D"
+    ],
+    "runtime": [
+      "bpy"
+    ],
+    "docs": "docs/reference/scene_3d/layer3d.md"
+  }
+]

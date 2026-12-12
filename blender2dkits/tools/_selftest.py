@@ -2,8 +2,10 @@
 import csv
 import hashlib
 import json
+import math
 import os
 import statistics
+import sys
 import tempfile
 import time
 from datetime import datetime
@@ -14,11 +16,17 @@ if __package__:
 else:
     import hw, _graphics
 
+if not __package__ or __package__ == 'tools':
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from blender2dkits import __version__, env as kit_env
+
 POLICY = '渲染默认只用 N 卡（3D 光追走 OptiX/CUDA，2D 和合成走显卡）；CPU 渲染代码保留但默认不用，只在没有 N 卡时兜底，未调优。'
 FALLBACK = '没有检测到 N 卡：走 CPU 兜底路径（保留代码，未调优）'
 MISSING = '还没做首次自测：先运行 python tools/farm.py selftest'
-STALE = '显卡/驱动/Blender 变了，自测结果过期，请重跑 selftest'
+STALE = '自测场景、硬件、驱动或 Blender 有变化，或报告不完整，请重跑 selftest'
 NAMES = {'1080p':'2D 1080p','4k':'2D 4K','3d':'3D 光追 4K'}
+SCENE_VERSION = 2  # Core blur only. Profiles for the old glow scene are incompatible.
 
 
 def fingerprint(exe, env, hardware=None):
@@ -29,36 +37,82 @@ def fingerprint(exe, env, hardware=None):
     if not cards:
         names = sorted({name for values in hardware['devices'].values() for name in values})
         cards = [dict(model=name,driver=None,vram_mib=None) for name in names]
-    return dict(cards=cards, blender=hardware['version'])
+    return dict(cards=cards, blender=hardware['version'], scene_version=SCENE_VERSION)
 
 
 def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:16]
 
 
-def status(root, current):
-    if not (root/'RENDER_SELFTEST.md').is_file() or not (root/'render_selftest.json').is_file():
+def _valid_plans(plans, measurements):
+    """Check the rows used by farm.Job.prepare and profile_trial before enabling fast startup."""
+    if not isinstance(plans, dict) or plans.keys() != NAMES.keys() or not isinstance(measurements, list):
+        return False
+
+    def nonnegative(value):
+        return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+    passing = {}
+    seen = set()
+    for row in measurements:
+        if not isinstance(row, dict) or not isinstance(row.get('result'), str):
+            return False
+        shot, backend, workers = row.get('shot'), row.get('backend'), row.get('workers')
+        allowed = ('OPTIX', 'CUDA', 'CPU') if shot == '3d' else ('vulkan', 'opengl', 'EEVEE')
+        if shot not in NAMES or backend not in allowed or type(workers) is not int or workers < 1:
+            return False
+        key = shot, backend, workers
+        if key in seen:
+            return False
+        seen.add(key)
+        for field in ('rss', 'cores', 'dedicated', 'shared', 'gpu_utilization'):
+            if row.get(field) is not None and not nonnegative(row[field]):
+                return False
+        observations = row.get('observations', {})
+        if not isinstance(observations, dict) or not isinstance(observations.get('processes', {}), dict):
+            return False
+        for process in observations.get('processes', {}).values():
+            if not isinstance(process, dict) or not nonnegative(process.get('rss', 0)):
+                return False
+        if row['result'] in ('通过', '参考'):
+            if not nonnegative(row.get('fpm')) or not row['fpm']:
+                return False
+            passing[key] = row['fpm']
+
+    # A pool can be selected only when the same backend also has a single-worker trial.
+    for shot, backend, _ in passing:
+        if (shot, backend, 1) not in passing:
+            return False
+    for shot, plan in plans.items():
+        if not isinstance(plan, dict) or type(plan.get('workers')) is not int:
+            return False
+        if not nonnegative(plan.get('fpm')) or passing.get((shot, plan.get('backend'), plan['workers'])) != plan['fpm']:
+            return False
+        if not isinstance(plan.get('budget_truncated_backends', []), list):
+            return False
+    return True
+
+
+def status(paths, current=None):
+    """Check the local report, optionally comparing it with live hardware."""
+    md, data = kit_env.selftest_paths(paths)
+    if not md.is_file() or not data.is_file():
         return None, MISSING
     try:
-        report = json.loads((root/'render_selftest.json').read_text(encoding='utf-8'))
-        if report['fingerprint'] == current and report['fingerprint_id'] == digest(current) and report['plans']:
-            # Older reports recorded budget stops only in the shot notes.
-            for shot, plan in report['plans'].items():
-                if 'budget_truncated_backends' not in plan:
-                    backends = [name for name in ('vulkan','opengl') if any(
-                        note.startswith(f"{NAMES.get(shot,shot)} {name} 在自测时间预算内完成到 ")
-                        for note in report.get('notes', []))]
-                    if backends:
-                        plan['budget_truncated_backends'] = backends
+        report = json.loads(data.read_text(encoding='utf-8'))
+        fp = report['fingerprint']
+        if (fp['scene_version'] == SCENE_VERSION and (current is None or fp == current)
+                and report['fingerprint_id'] == digest(fp) and _valid_plans(report['plans'], report['measurements'])):
             return report, ''
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, OverflowError):
         pass
     return None, STALE
 
 
-def check(root, exe, env, hardware=None):
-    current = fingerprint(exe,env,hardware) if (root/'render_selftest.json').is_file() else None
-    report, message = status(root,current)
+def check(exe, env, hardware=None):
+    paths = kit_env.resolve_home(env.get(kit_env.HOME_ENV))
+    current = fingerprint(exe,env,hardware) if kit_env.selftest_paths(paths)[1].is_file() else None
+    report, message = status(paths,current)
     if message and env.get('BLENDER2DKITS_SELFTEST_HINT','').lower() not in ('off','0'):
         print(message,flush=True)
     return report
@@ -97,11 +151,12 @@ def markdown(r):
     return '\n'.join(lines)+'\n'
 
 
-def publish(root, report, write_json):
-    md = root/f'.RENDER_SELFTEST.{os.getpid()}.tmp'
+def publish(paths, report, write_json):
+    target, data = kit_env.selftest_paths(kit_env.ensure_home(paths))
+    md = target.with_name(f'.RENDER_SELFTEST.{os.getpid()}.tmp')
     md.write_text(markdown(report),encoding='utf-8')
-    md.replace(root/'RENDER_SELFTEST.md')
-    write_json(root/'render_selftest.json',report)
+    md.replace(target)
+    write_json(data,report)
 
 
 def single(job, shot, backend, reference, nvidia):
@@ -149,16 +204,25 @@ def single(job, shot, backend, reference, nvidia):
     return dest, row, trial
 
 
-def run(root, exe, env, job_type, worker_count, pressure, resource_caps, write_json, quick=False):
+def _kit_version(repo):
+    # npm installs may be nested inside an unrelated project checkout.
+    if not (repo/'.git').exists():
+        return __version__
+    git = ['git', '--no-optional-locks', '-C', str(repo)]
+    revision = hw.command([*git, 'rev-parse', '--short=12', 'HEAD'])
+    if revision and hw.command([*git, 'status', '--porcelain', '--untracked-files=normal']):
+        revision += ' (dirty)'
+    return revision or __version__
+
+
+def run(paths, exe, env, job_type, worker_count, pressure, resource_caps, write_json, quick=False, *, repo):
     start = time.monotonic()
     hardware = hw.blender_devices(exe,env)
     nvidia = any(k in hardware['devices'] for k in ('OPTIX','CUDA'))
     machine = hw.machine()
     machine['caps'] = resource_caps(env)
-    fp = fingerprint(exe,env)
-    revision = hw.command(['git','-C',str(root),'rev-parse','--short=12','HEAD']) or 'unversioned'
-    if revision != 'unversioned' and hw.command(['git','-C',str(root),'status','--porcelain','--untracked-files=normal']):
-        revision += ' (dirty)'
+    fp = fingerprint(exe,env,hardware)
+    revision = _kit_version(repo)
     report = dict(policy=POLICY if nvidia else FALLBACK,date=datetime.now().astimezone().isoformat(timespec='seconds'),
                   machine=machine,kit_version=revision,fingerprint=fp,fingerprint_id=digest(fp),tolerance=1,
                   measurements=[],plans={},notes=[],quick=quick)
@@ -171,7 +235,8 @@ def run(root, exe, env, job_type, worker_count, pressure, resource_caps, write_j
                 shot_budget = max(0, (240 - (shot_start-start) - 4)/2)
             folder = Path(tmp)/shot
             folder.mkdir()
-            job = job_type(root/'tools'/'_selftest_scene.py',[str(folder/'output'),shot],folder)
+            job = job_type(repo/'tools'/'_selftest_scene.py',[str(folder/'output'),shot],folder)
+            job.env['BL_LAB_ROOT'] = str(repo.parent)
             for key in ('DEVICE','CYCLES_DEVICE','COMPOSITOR','GPU_BACKEND','THREADS'):
                 job.env.pop('BLENDER2DKITS_'+key,None)
             if not nvidia:
@@ -250,6 +315,6 @@ def run(root, exe, env, job_type, worker_count, pressure, resource_caps, write_j
     report['measurements'].sort(key=lambda r:order.index(r['shot']))
     report['plans'] = {key:report['plans'][key] for key in order}
     report['elapsed'] = time.monotonic()-start
-    publish(root,report,write_json)
+    publish(paths,report,write_json)
     print(markdown(report),flush=True)
     return report

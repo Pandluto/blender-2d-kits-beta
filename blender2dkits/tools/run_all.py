@@ -4,7 +4,7 @@
 
     python tools/run_all.py [--quick | --only a,b] [--skip c,d] [--list] [--no-hook] [--fail-fast]
 
-``--quick`` runs a fixed tier (``QUICK``: core, anim, keys, masks, groups, fx, grading, plugins, readback, check, curves
+``--quick`` runs a fixed tier (``QUICK``: core, anim, keys, masks, groups, fx, grading, plugins, readback, check, keyframe_check, shared_motion, curves
 and easing, catalog and translate) that takes about 90 s on a desktop GPU; run the full set before merging. Use --quick --list to print its suites.
 Every suite runs by default (keep going after a failure); ``--fail-fast`` stops at the first failing suite.
 
@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -30,39 +29,16 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
+sys.path.insert(0, str(REPO.parent))
+from blender2dkits._render_jobs import hook_command, wait_for_go
 TESTS = REPO / "tests"
 RUN = HERE / "run.py"
 QUICK = ("catalog", "translate", "translate_data", "curves", "easing", "readback", "readback_diff", "core", "core_helpers",
-         "anim", "keys_api", "mask", "groups", "fx", "fx_light", "lookfx", "gradefx", "plugins", "check")
+         "anim", "keys_api", "mask", "groups", "fx", "fx_light", "lookfx", "gradefx", "plugins", "check", "keyframe_check", "shared_motion")
 
 
 def suites() -> list[str]:
     return sorted(p.parent.name for p in TESTS.glob("*/run.py"))
-
-
-def hook_command(engine="EEVEE") -> str | None:
-    if "BLENDER2DKITS_PRE_RENDER_HOOK" in os.environ:
-        v = os.environ["BLENDER2DKITS_PRE_RENDER_HOOK"].strip()
-        return None if v.lower() in ("", "none", "off") else v
-    if shutil.which("macair"):
-        return "macair route" if engine.upper() == "CYCLES" else "macair route --light"
-    return None
-
-
-def wait_for_go(cmd: str) -> tuple[bool, str]:
-    step = float(os.environ.get("BLENDER2DKITS_HOOK_WAIT", 30))
-    limit = float(os.environ.get("BLENDER2DKITS_HOOK_TIMEOUT", 1800))
-    t0 = time.time()
-    while True:
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
-        if r.returncode == 0:
-            return True, ""
-        waited = time.time() - t0
-        msg = f"hook {cmd!r} exit {r.returncode}"
-        if waited + step > limit:
-            return False, f"{msg} after waiting {waited:.0f}s"
-        print(f"  [hook] {msg}; waiting {step:.0f}s", flush=True)
-        time.sleep(step)
 
 
 def classify(code: int, out: str) -> tuple[str, str]:

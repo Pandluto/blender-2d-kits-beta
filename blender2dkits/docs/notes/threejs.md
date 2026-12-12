@@ -124,9 +124,9 @@ pixels = np.array(buf, dtype=np.float32).reshape(h, w, 4)   # 第 0 行是画面
 
 ## 工具包要做的事（都已完成）
 
-- [x] `gltf_layer(name, path, ...)`：先设 fps，导入，套父空物体，强制正交相机参数，设帧范围。导入的东西整体当一层（或渲成子场景再当序列层用）。已做成 `gltf.gltf_layer`，见 [../gltf.md](../gltf.md)。
-- [x] `glsl_layer(name, frag_source, rect, uniforms=..., inputs=...)`：转换器加运行器，逐帧算好写成图，按输入和参数缓存，挂到烘焙阶段。uniform 可以按帧给值（关键帧或函数）。已做成 `glsl.glsl_layer`，见 [../glsl.md](../glsl.md)。
-- [x] 转换器把上面 9 项全部自动做，做不了的写法（比如数组 uniform）明确报错。见 `glsl.convert` 和 [../glsl.md](../glsl.md)。
+- [x] `gltf_layer(name, path, ...)`：先设 fps，导入，套父空物体，强制正交相机参数，设帧范围。导入的东西整体当一层（或渲成子场景再当序列层用）。已做成 `gltf.gltf_layer`，见 [../gltf.md](../reference/scene_3d/gltf.md)。
+- [x] `glsl_layer(name, frag_source, rect, uniforms=..., inputs=...)`：转换器加运行器，逐帧算好写成图，按输入和参数缓存，挂到烘焙阶段。uniform 可以按帧给值（关键帧或函数）。已做成 `glsl.glsl_layer`，见 [../glsl.md](../reference/procedural/glsl.md)。
+- [x] 转换器把上面 9 项全部自动做，做不了的写法（比如数组 uniform）明确报错。见 `glsl.convert` 和 [../glsl.md](../reference/procedural/glsl.md)。
 
 ## 没测
 

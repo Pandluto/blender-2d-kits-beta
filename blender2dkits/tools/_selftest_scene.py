@@ -62,7 +62,7 @@ if shot == '3d':
 else:
     core.color_layer('Paper',(0,0,width,height),'#204561',z=1)
     bar = core.color_layer('Bar',(0,height/8,width/3,height/3),'#ffaa33',z=2,
-                           effects=[fx.blur(width/200),fx.glow(blur=width/100,color='#ffc870',strength=.8)])
+                           effects=[fx.blur(width/200)])
     core.key_offset(bar,0,0,1,curve='linear')
     core.key_offset(bar,width/2,height/3,frames)
 core.render(scene,range(1,frames+1),Path(out))

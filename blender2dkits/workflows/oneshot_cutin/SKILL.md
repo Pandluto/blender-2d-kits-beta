@@ -57,7 +57,7 @@ description: 设计先行、弹性合成与快扫护栏结合的纯 2D 风格化
 ### 第 2 步：选工程对策、放大做实与等尺寸并排核对（工具服从设计，严禁阉割选稿）
 
 1. **按选定设计稿的真实需要选创作工具与合成路径**（绝不为迁就某条检查把设计改素）：
-   - **前沿纯 2D 排版与矢量图形一等抓手（HTML/SVG 分层）**：凡选稿需要跨界反色排版（`<clipPath>` 正负形切换）、可变字重、精密星盘/标尺/矢量图形或高张力杂志版式，直接写 HTML/SVG 并用无头渲染器导出透明 RGBA 分层，在 `layer_manifest.json` 对应层声明 `"source_html"`（或 `"source_svg"`）。QA 会直接解析源码里的 `@font-face`、`<text>`、纯 2D 样式并复渲核对像素——**无需被迫退回扁平的 Blender `FONT` 对象也能全量过检**；可自由与本地真实肌理/光效贴图或 Blender 3D 景深/光学层混编。
+   - **前沿纯 2D 排版与矢量图形一等抓手（HTML/SVG 分层）**：凡选稿需要跨界反色排版（`<clipPath>` 正负形切换）、可变字重、精密星盘/标尺/矢量图形或高张力杂志版式，直接写 HTML/SVG 并用无头渲染器导出透明 RGBA 分层，在 `layer_manifest.json` 对应层声明 `"source_html"`（或 `"source_svg"`）。QA 会直接解析源码里的 `@font-face`、`<text>`、纯 2D 样式并复渲核对像素——**无需被迫退回扁平的 Blender `FONT` 对象也能全量过检**；可自由与 自备的纹理素材或 Blender 3D 景深/光学层混编。
    - **`srgb8_straight_over`**：纯 Alpha 叠层即可忠实还原选稿时使用（逐像素 1 码值容差重合成校验）；
    - **`srgb8_layered`**：选稿需要 `screen`、`add`、`multiply`、`overlay`、`soft-light` 等光学与肌理混合时使用（每层声明 `blend_mode` 与可选 `opacity`，与 `blender2dkits.core` 混合语义逐位一致）；
    - **`blender_native`**：选稿需要 `blender2dkits` 原生矢量图形、真 3D 镜头景深或 Blender Compositor 光学辉光/色散/多 pass 合成时使用（需在 `.blend` 中通过对象名或 `layer_id` 属性绑定清单图层，并可指定 `render_frame` 供复渲核对）。

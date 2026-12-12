@@ -1,0 +1,24 @@
+{
+  "name": "blender2dkits",
+  "version": "0.1.2",
+  "description": "Discover 2D motion tools, inspect projects and run local Blender scripts.",
+  "author": {
+    "name": "Pandluto"
+  },
+  "homepage": "https://github.com/Pandluto/blender-2d-kits",
+  "license": "GPL-3.0-or-later",
+  "mcpServers": {
+    "blender2dkits": {
+      "command": "node",
+      "args": [
+        "-e",
+        "const p=require('node:path'),root=process.argv[1]; require(p.join(p.isAbsolute(root) ? root : process.cwd(), 'bin/b2d.cjs'))",
+        "--",
+        "${CLAUDE_PLUGIN_ROOT}",
+        "--mcp"
+      ],
+      "cwd": "./"
+    }
+  },
+  "skills": "./agent/skills/"
+}

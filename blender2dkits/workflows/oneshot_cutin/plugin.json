@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "pandluto/oneshot-cutin",
+  "version": "1.0.0",
+  "docs": "README.md",
+  "capabilities": [
+    {
+      "id": "oneshot_cutin",
+      "name": "OneShot Cutin",
+      "type": "workflow",
+      "summary": "从单帧或视频片段规划风格化二维切入，检查分层与动效交付。",
+      "keywords": ["oneshot", "cut-in", "切入", "分层", "动效"],
+      "docs": "SKILL.md"
+    }
+  ]
+}

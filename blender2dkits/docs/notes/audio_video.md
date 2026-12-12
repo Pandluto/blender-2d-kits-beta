@@ -52,7 +52,7 @@ r.ffmpeg.format = 'MPEG4'; r.ffmpeg.codec = 'H264'; r.ffmpeg.audio_codec = 'AAC'
 
 ## 工具包要做的事（2026-12-03 已做完）
 
-下面三条都已写进接口并有测试，用法以接口文档为准：[video.md](../video.md)、[audio.md](../audio.md)。
+下面三条都已写进接口并有测试，用法以接口文档为准：[video.md](../reference/media/video.md)、[audio.md](../reference/media/audio.md)。
 
 - ~~`audio.onsets(wav, ...)`：返回起音时间列表；`audio.key_on_beats(obj_or_socket, path, onsets, values)`：在起音帧写常量关键帧。~~ 已有：`audio.onsets(wav, method='energy'|'flux', ...)`、`audio.beats_to_frames(...)`、`audio.key_on_beats(target, prop, beats, values, mode='cut'|'pulse', ...)`（`tests/audio`）。
 - ~~`audio.attach(wav, frame_start)`：挂声音条；出 PNG 序列时提供混音导出和 ffmpeg 合流的函数。~~ 已有：`audio.attach(scene, wav, frame_start=1, ...)`、`audio.mixdown(scene, out_wav)`、`audio.mux(frames, wav, out_mp4, fps=30, ...)`。

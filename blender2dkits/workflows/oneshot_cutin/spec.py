@@ -13,7 +13,9 @@ import numpy as np
 if __package__ and __package__.count('.') >= 2:
     from ... import check
 else:
-    import check
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    from blender2dkits import check
 
 
 def seconds_to_frames(seconds, fps):
@@ -532,7 +534,7 @@ def rank_keyframe_candidates(frames, *, top_k=6, min_gap=8, thumb_out=None, font
         for rank, row in enumerate(chosen[:6]):
             x, y = rank % 3 * 240, rank // 3 * 160
             left, top = x + (240 - tw) // 2, y + (136 - th) // 2
-            sheet[top:top + th, left:left + tw] = check._resize_nn(check.read(frames[row['index']]), tw, th)
-            check._draw_text(sheet, x + 6, y + 139, f"{rank + 1}  F{row['index']}", (255, 255, 255))
+            sheet[top:top + th, left:left + tw] = check.resize_nearest(check.read(frames[row['index']]), tw, th)
+            check.draw_bitmap_text(sheet, x + 6, y + 139, f"{rank + 1}  F{row['index']}", (255, 255, 255))
         check.write_png(thumb_out, sheet)
     return chosen

@@ -1,25 +1,56 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""blender2dkits.kits - optional curated style & motion design packs built on the plugin contract.
+"""Compatibility for the five former style modules.
 
-    from blender2dkits import kits
-    print(kits.list_kits())
-    kits.load_kit('reion')
-    kits.load_kit('inspection_boxes')
-
-Or import a kit module directly (``from blender2dkits.kits import reion`` or
-``from blender2dkits.kits import inspection_boxes``): calling any layer builder
-automatically attributes it as a loaded plugin so saved ``.blend`` scenes reload
-in a fresh Blender. Pure-NumPy sub-techniques remain importable even outside Blender
-(without ``bpy``).
+Distributions contain forwarding modules only. Install the corresponding
+channel, review the source, trust and enable its member before importing it.
+Listing installed kits does not import bpy or execute plugin code.
 """
 from __future__ import annotations
 
 import ast
 from pathlib import Path
 
+from .. import discovery
+
 __all__ = ['KITS', 'discover', 'list_kits', 'load_kit']
 
 _HERE = Path(__file__).resolve().parent
+_LEGACY = _HERE / '_legacy'
+_NAMES = ('analytical_grid', 'chromatic_studio', 'industrial_slice', 'inspection_boxes', 'reion')
+_IDS = {name: 'pandluto/' + name.replace('_', '-') for name in _NAMES}
+
+# Only source checkouts contain the original regression fixtures. Preserve their
+# old module names so existing source tests and saved origins remain comparable.
+# Managed sources take precedence even when disabled or awaiting approval.
+_CHECKOUT = _LEGACY.is_dir() and not discovery.has_local_provider(_IDS.values())
+if _CHECKOUT:
+    __path__.insert(0, str(_LEGACY))
+
+
+def _managed_id(name):
+    return None if _CHECKOUT else _IDS.get(name)
+
+
+def _implementation(name):
+    from importlib import import_module
+    from .. import plugins
+    return import_module(plugins.activate(_IDS[name]).module)
+
+
+def _installed():
+    from .. import env
+    names = {pid: name for name, pid in _IDS.items()}
+    out = {}
+    for row in discovery.local_inventory(env.resolve_home()):
+        if not row['selected'] or row['id'] not in names:
+            continue
+        m = row['manifest']
+        name = names[m.id]
+        out[name] = dict(id=name, plugin_id=m.id, version=m.version, module=f'{__name__}.{name}',
+                         doc=m.display_name, status=str(row['status']),
+                         effects=[c.id for c in m.capabilities if c.type == 'effect'],
+                         layers=[c.id for c in m.capabilities if c.type == 'layer'])
+    return out
 
 
 def _static_meta(file: Path):
@@ -46,8 +77,10 @@ def _static_meta(file: Path):
 
 
 def _scan():
+    if not _CHECKOUT:
+        return _installed()
     out = {}
-    for child in sorted(_HERE.iterdir()):
+    for child in sorted(_LEGACY.iterdir()):
         if child.name.startswith('_'):
             continue
         if child.is_dir() and (child / '__init__.py').is_file():
@@ -87,6 +120,9 @@ def load_kit(name):
     """Load a kit by id or module short name (e.g. ``'reion'``, ``'inspection_boxes'``) through ``blender2dkits.plugins``."""
     from .. import plugins
     key = str(name)
+    target = _managed_id(key)
+    if target:
+        return plugins.activate(target)
     table = _scan()
     if key in table:
         return plugins.load(table[key]['module'])

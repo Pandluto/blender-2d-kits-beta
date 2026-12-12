@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">一次创作，如何帮助下一位创作者</title>
+  <desc id="desc">创作者和工程师协作交付作品。复盘后由人决定哪些成果值得封装，供其他项目验证和改进。</desc>
+  <g font-family="Segoe UI, PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <rect x="0" y="0" width="1200" height="740" rx="0" fill="#f6f8fa" stroke="none"/>
+  <rect x="40" y="34" width="7" height="60" rx="2" fill="#007663" stroke="none"/>
+  <text x="64" y="56" font-size="15" font-weight="700" fill="#007663" font-family="Consolas, monospace">BLENDER 2D KITS    /    ARCHITECTURE     +     04   OF   04</text>
+  <text x="63" y="94" font-size="31" font-weight="700" fill="#15273e">一次创作，如何帮助下一位创作者</text>
+  <text x="1040" y="60" font-size="18" font-weight="700" fill="#506279">目标架构</text>
+  <path d="M40 118 h1120" stroke="#ccd6df" stroke-width="1" fill="none"/>
+  <rect x="40" y="140" width="1120" height="66" rx="12" fill="#15273e" stroke="none"/>
+  <text x="63" y="182" font-size="21" font-weight="700" fill="#95f0da">主控</text>
+  <text x="151" y="182" font-size="21" font-weight="600" fill="#ffffff">确定创作意图、修改范围和交付要求</text>
+  <text x="772" y="181" font-size="18" font-weight="400" fill="#cfdeec">简单任务可由同一人或 Agent 兼任</text>
+  <rect x="40" y="239" width="481" height="150" rx="12" fill="#e3f4ee" stroke="none"/>
+  <text x="63" y="280" font-size="23" font-weight="700" fill="#007663">创作者</text>
+  <text x="63" y="324" font-size="19" font-weight="400" fill="#15273e">提出视觉关系，绘制草图、设计新算法</text>
+  <text x="63" y="356" font-size="19" font-weight="400" fill="#15273e">按画面需要借用或改造已有手法</text>
+  <path d="M281 206 L281 237" stroke="#506279" stroke-width="2" fill="none"/>
+  <path d="M281 237l-6 -8h12z" fill="#506279"/>
+  <rect x="679" y="239" width="481" height="150" rx="12" fill="#eaf0ff" stroke="none"/>
+  <text x="702" y="280" font-size="23" font-weight="700" fill="#2455ba">工程师</text>
+  <text x="702" y="324" font-size="19" font-weight="400" fill="#15273e">选择接入方式，处理图层、时间与缓存</text>
+  <text x="702" y="356" font-size="19" font-weight="400" fill="#15273e">提供实际预览，说明性能与可编辑范围</text>
+  <path d="M920 206 L920 237" stroke="#506279" stroke-width="2" fill="none"/>
+  <path d="M920 237l-6 -8h12z" fill="#506279"/>
+  <path d="M521 293 L677 293" stroke="#007663" stroke-width="2" fill="none"/>
+  <path d="M677 293l-8 -6v12z" fill="#007663"/>
+  <text x="552" y="278" font-size="16" font-weight="700" fill="#007663">意图与草图</text>
+  <path d="M679 339 L523 339" stroke="#2455ba" stroke-width="2" fill="none"/>
+  <path d="M523 339l8 -6v12z" fill="#2455ba"/>
+  <text x="552" y="366" font-size="16" font-weight="700" fill="#2455ba">画面与限制</text>
+  <path d="M920 389 L920 431" stroke="#506279" stroke-width="2" fill="none"/>
+  <path d="M920 431l-6 -8h12z" fill="#506279"/>
+  <rect x="679" y="432" width="481" height="101" rx="12" fill="#ffffff" stroke="#ccd6df"/>
+  <text x="702" y="471" font-size="22" font-weight="700" fill="#15273e">按运行编号复盘作品</text>
+  <text x="702" y="507" font-size="18" font-weight="400" fill="#506279">提取最小可复用单元，附对照画面和失败案例</text>
+  <path d="M679 482 L523 482" stroke="#506279" stroke-width="2" fill="none"/>
+  <path d="M523 482l8 -6v12z" fill="#506279"/>
+  <rect x="40" y="432" width="481" height="101" rx="12" fill="#ffefe5" stroke="none"/>
+  <text x="63" y="471" font-size="22" font-weight="700" fill="#bd461e">人审决定保留什么</text>
+  <text x="63" y="507" font-size="18" font-weight="400" fill="#15273e">独立收录、改进已有实现、仅留项目或放弃</text>
+  <path d="M281 533 L281 577" stroke="#bd461e" stroke-width="2" fill="none"/>
+  <path d="M281 577l-6 -8h12z" fill="#bd461e"/>
+  <rect x="40" y="578" width="481" height="94" rx="12" fill="#e3f4ee" stroke="none"/>
+  <text x="63" y="615" font-size="21" font-weight="700" fill="#007663">选好文件，导出 ZIP</text>
+  <text x="63" y="649" font-size="18" font-weight="400" fill="#15273e">附来源、预览和示例，原项目与日志留在本地</text>
+  <path d="M521 625 L677 625" stroke="#007663" stroke-width="2" fill="none"/>
+  <path d="M677 625l-8 -6v12z" fill="#007663"/>
+  <rect x="679" y="578" width="481" height="94" rx="12" fill="#eaf0ff" stroke="none"/>
+  <text x="702" y="615" font-size="21" font-weight="700" fill="#2455ba">换一位创作者，换一个题目</text>
+  <text x="702" y="649" font-size="18" font-weight="400" fill="#15273e">离线安装、授权试用、反馈局限，按需移除</text>
+  <path d="M1160 625 H1180 V173 H1160" stroke="#007663" stroke-width="2" fill="none"/>
+  <path d="M1180 173 L1160 173" stroke="#007663" stroke-width="2" fill="none"/>
+  <path d="M1160 173l8 -6v12z" fill="#007663"/>
+  <text x="40" y="712" font-size="17" font-weight="400" fill="#506279">作品通过、插件收录、信任执行与公开发布各自独立。没有明确授权，成果保留在本地。</text>
+  </g>
+</svg>

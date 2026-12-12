@@ -1,0 +1,6 @@
+plugin.json
+README.md
+__init__.py
+effect.py
+preview.svg
+examples/basic.py

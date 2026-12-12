@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "example/minimal-plugin",
+  "version": "1.0.0",
+  "entry": "__init__.py",
+  "docs": "README.md",
+  "capabilities": [
+    {
+      "id": "fade_color",
+      "name": "渐退色彩",
+      "type": "effect",
+      "summary": "按比例把颜色过渡为灰阶，保持像素位置和透明度。",
+      "keywords": ["退色", "去色", "灰阶", "desaturate", "grayscale"],
+      "input": "layer",
+      "output": "layer",
+      "keyable": ["amount"],
+      "runtime": ["python", "numpy", "bpy"],
+      "operations": ["Rec.709 luma", "RGB interpolation"],
+      "preview_mode": "array",
+      "pixel_format": "srgb-straight-rgba8",
+      "time_base": "static",
+      "depends_on": ["input pixels", "amount"],
+      "preview": "preview.svg",
+      "example": "examples/basic.py"
+    }
+  ]
+}

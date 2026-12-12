@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 180" width="640" height="180" role="img">
+  <title>Original sunset on the left, 75% desaturation on the right</title>
+  <desc>Two identical mountain landscapes. Only the RGB values change.</desc>
+  <g>
+    <rect width="320" height="180" fill="#28345d"/>
+    <circle cx="212" cy="78" r="48" fill="#ffcc64"/>
+    <path d="M0 91H320V180H0Z" fill="#ff896c"/>
+    <path d="M0 100L88 39 162 101 244 74 320 103V180H0Z" fill="#44c2c0"/>
+    <path d="M0 77L72 85 180 122 274 93 320 98V180H0Z" fill="#153d5e"/>
+    <path d="M0 122H320V180H0Z" fill="#236f8a"/>
+    <path d="M168 127h68v3h-68z M191 135h52v3h-52z M182 144h44v3h-44z M202 154h26v3h-26z" fill="#ffcc64"/>
+  </g>
+  <g transform="translate(320 0)">
+    <rect width="320" height="180" fill="#31343f"/>
+    <circle cx="212" cy="78" r="48" fill="#dbcfb5"/>
+    <path d="M0 91H320V180H0Z" fill="#b89a93"/>
+    <path d="M0 100L88 39 162 101 244 74 320 103V180H0Z" fill="#8eaead"/>
+    <path d="M0 77L72 85 180 122 274 93 320 98V180H0Z" fill="#2e3841"/>
+    <path d="M0 122H320V180H0Z" fill="#51646b"/>
+    <path d="M168 127h68v3h-68z M191 135h52v3h-52z M182 144h44v3h-44z M202 154h26v3h-26z" fill="#dbcfb5"/>
+  </g>
+</svg>

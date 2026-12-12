@@ -17,6 +17,6 @@ $env:PYTHONPATH = ''
 .\.venv\Scripts\python.exe -B tools/run_ai_matte.py --help
 .\.venv\Scripts\python.exe -B tools/motion_draft_helper.py --help
 .\.venv\Scripts\python.exe -B tools/run_static_qa_bundle.py --help
-.\.venv\Scripts\python.exe -B -m unittest discover -s ../blender2dkits/tests -p test_oneshot_workflow_and_gates.py -v
+.\.venv\Scripts\python.exe -B ../blender2dkits/tools/b2d.py show compute.evaluate --json
 .\.venv\Scripts\python.exe -B -m unittest tools/test_motion_draft_helper.py tools/test_studio_tools.py -v
 ```

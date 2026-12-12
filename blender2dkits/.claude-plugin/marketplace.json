@@ -1,0 +1,12 @@
+{
+  "name": "pandluto-kits",
+  "owner": { "name": "Pandluto" },
+  "metadata": { "description": "Local tools for editable 2D animation in Blender." },
+  "plugins": [
+    {
+      "name": "blender2dkits",
+      "source": "./",
+      "description": "Discover 2D motion tools, inspect projects and run local Blender scripts."
+    }
+  ]
+}

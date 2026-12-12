@@ -28,11 +28,10 @@ review = ["numpy>=2.0", "opencv-python-headless>=4.8", "pillow>=10"]
 ide = ["numpy>=2.0", "fake-bpy-module-latest"]    # completion / linting only; never used at run time
 
 [tool.setuptools]
+include-package-data = false
 packages = ["blender2dkits", "blender2dkits.review", "blender2dkits.kits"]
 package-dir = {"blender2dkits" = ".", "blender2dkits.review" = "review", "blender2dkits.kits" = "kits"}
 
-[project.entry-points."blender2dkits.plugins"]
-reion = "blender2dkits.kits.reion"
-
 [tool.setuptools.package-data]
+"blender2dkits" = ["core_index.json", "src/*/*.py"]
 "blender2dkits.review" = ["prompts/*.md"]

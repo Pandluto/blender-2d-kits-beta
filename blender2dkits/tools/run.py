@@ -144,11 +144,22 @@ def main(argv=None) -> int:
     ap.add_argument("--quiet", action="store_true", help="do not echo Blender's output")
     args = ap.parse_args(argv)
 
-    exe = find_blender()
     script = Path(args.script).resolve()
+    env = build_env()
+    if "B2D_EXPECTED_ROOT" in env:
+        expected = Path(env["B2D_EXPECTED_ROOT"]).resolve(strict=True)
+        lab = Path(env["BL_LAB_ROOT"]).resolve(strict=True)
+        if Path(__file__).resolve() != expected / "tools" / "run.py":
+            raise SystemExit(f"wrong checkout for launcher: {REPO} != {expected}")
+        if (lab / "blender2dkits").resolve() != expected:
+            raise SystemExit(f"wrong checkout for BL_LAB_ROOT: {lab} does not contain {expected}")
+        if not script.is_relative_to(expected):
+            raise SystemExit(f"wrong checkout for script: {script} outside {expected}")
+        # A test can reopen a scene from another cwd. Pass absolute paths to every child.
+        env.update(B2D_EXPECTED_ROOT=str(expected), BL_LAB_ROOT=str(lab))
+    exe = find_blender()
     if not script.is_file():
         raise SystemExit(f"script not found: {script}")
-    env = build_env()
     if script.is_relative_to(REPO/'tests'):
         env['BLENDER2DKITS_SELFTEST_HINT'] = 'off'
     else:
@@ -156,7 +167,7 @@ def main(argv=None) -> int:
             from . import _selftest
         else:
             import _selftest
-        _selftest.check(REPO,exe,env)
+        _selftest.check(exe,env)
     cmd = [str(exe), *thread_args(os.environ), *graphics_args(os.environ)] + ([] if args.gui else ["-b"]) + ["--factory-startup", "--python-exit-code", "1"]
     if args.blend:
         cmd.append(str(Path(args.blend).resolve()))

@@ -23,11 +23,9 @@ else:
     import _cpu
     import _selftest
 
-# The file protocol is also used inside Blender. Import it without importing bpy.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import _render_jobs as jobs
+# The file protocol and user paths are shared with Blender, without importing bpy.
+from blender2dkits import _render_jobs as jobs, env as kit_env
 
-BASELINES = run.REPO / 'docs' / 'perf' / 'baselines.json'
 PREFIX = 'BLENDER2DKITS_'
 POLICY, FALLBACK = _selftest.POLICY, _selftest.FALLBACK
 LABELS = dict(cpu='CPU 核数', memory='内存', vram='显存', gpu='显卡占用', frames='帧数', maximum='进程上限')
@@ -261,6 +259,10 @@ def read_json(path, default=None):
     return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
 
 
+def write_baselines(paths, baselines):
+    jobs.write_json(kit_env.baselines_path(kit_env.ensure_home(paths)), baselines)
+
+
 def cache_key(*parts):
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
@@ -285,14 +287,7 @@ class Gate:
             return
         self.checked, self.heavy = now, heavy
         cmd = run_all.hook_command('CYCLES' if heavy else 'EEVEE')
-        route_env = dict(os.environ)
-        # The router counts Blender PIDs as occupied slots. On a periodic check
-        # these jobs already hold their slots. Keep every external slot, VRAM,
-        # utilization and game check intact.
-        if cmd in ('macair route', 'macair route --light') and self.owned:
-            key = 'MACAIR_LOCAL_MAX_HEAVY' if heavy else 'MACAIR_LOCAL_MAX_LIGHT'
-            limit = int(route_env.get(key, '1' if heavy else '4'))
-            route_env[key] = str(limit + len(self.owned))
+        route_env = jobs.route_env(cmd, len(self.owned))
         self.paused = bool(cmd and subprocess.run(cmd, shell=True, env=route_env, capture_output=True).returncode)
         pause = self.folder / 'PAUSE'
         if self.paused:
@@ -745,6 +740,17 @@ class Job:
         return dict(**(dict(cpu_helper_used=helped) if pair else {}), block_size=size, processes=list(usage.values()), started=started, peak_workers=peak, final_target=target,
                     frames=[read_json(queue / f'{f}.done') for f in frames])
 
+    def audit_log(self):
+        """The `keyframe_check.pre_render` lines the script printed (prepare / serial stage), deduplicated."""
+        lines = []
+        for log in self.logs:
+            for line in log.read_text(encoding='utf-8', errors='replace').splitlines():
+                if '[blender2dkits] keyframe_check' in line:
+                    text = line.split('[blender2dkits] keyframe_check', 1)[1].rstrip()
+                    if text not in lines:
+                        lines.append(text)
+        return lines
+
     def device_log(self):
         records = []
         for log in self.logs:
@@ -867,6 +873,8 @@ def summary(r):
             growth = max(event['shared_growth'].values(), default=0) / hw.MiB
             lines.append(f"显存试探 {event['workers']} 个进程，{event['seconds']:.1f} 秒，吞吐比 {event['gain']:.2f}，"
                          f"每进程最大共享显存增量 {growth:.1f} MiB。{reasons[event['reason']]}。")
+    if r.get('keyframe_check'):
+        lines.append('出片前曲线检查（keyframe_check，默认只提示、不拦渲染）：\n' + '\n'.join('- ' + x.strip() for x in r['keyframe_check']))
     for w in r['warnings']:
         lines.append('警告：' + w)
     return '\n\n'.join(lines) + '\n'
@@ -981,7 +989,7 @@ def execute(args, passthru):
         machine = hw.machine()
         machine['caps'] = resource_caps(os.environ)
         hardware = hw.blender_devices(job.exe, job.env)
-        reference = _selftest.check(run.REPO,job.exe,job.env,hardware) if args.command == 'run' else None
+        reference = _selftest.check(job.exe,job.env,hardware) if args.command == 'run' else None
         nvidia = any(k in hardware['devices'] for k in ('OPTIX', 'CUDA'))
         manual = job.env.get(PREFIX+'DEVICE', job.env.get(PREFIX+'CYCLES_DEVICE','')).upper()
         allow_cpu = nvidia and (args.allow_cpu or manual in ('CPU','HYBRID'))
@@ -1166,12 +1174,13 @@ def execute(args, passthru):
             jobs.write_json(trial_path, learned)
         elapsed = time.monotonic()-start
         baseline_key = cache_key(str(script), info['resolution'], machine_id)
-        baselines = read_json(BASELINES, {})
+        paths = kit_env.resolve_home(job.env.get(kit_env.HOME_ENV))
+        baselines = read_json(kit_env.baselines_path(paths), {})
         old = baselines.get(baseline_key, {}).get('frames_per_minute')
         count = len(info['frames'])
         report = dict(policy=POLICY if nvidia else FALLBACK, **(dict(cpu_benchmark=cpu_bench) if cpu_bench else {}), script=str(script), args=passthru, scene=info, machine=machine, blender=hardware, trial=trial,
                       graphics_backend=graphics, selected_backend=(selected_profile['backend'] if selected_profile else trial['backend']),
-                      retained_frames=sorted(job.retained), trial_cached=reused, devices=job.device_log(), plan=plan, render=render, decision=decision, stages=job.timings,
+                      retained_frames=sorted(job.retained), trial_cached=reused, devices=job.device_log(), keyframe_check=job.audit_log(), plan=plan, render=render, decision=decision, stages=job.timings,
                       timeline=job.samples, utilization=utilization(job.samples), adjustments=job.events, elapsed=elapsed,
                       mean_frame_seconds=statistics.mean(row['seconds'] for row in render['frames']),
                       frames_per_minute=60*count/elapsed, render_fpm=60*count/job.timings[stage],
@@ -1187,7 +1196,7 @@ def execute(args, passthru):
         if args.update_baseline:
             baselines[baseline_key] = dict(script=str(script), resolution=info['resolution'], host=machine['host'],
                                            frames_per_minute=report['frames_per_minute'])
-            jobs.write_json(BASELINES, baselines)
+            write_baselines(paths, baselines)
 
 
 def main(argv=None):
@@ -1211,7 +1220,10 @@ def main(argv=None):
     sub.add_parser('report').add_argument('out', type=Path)
     args = parser.parse_args(argv[:pos])
     if args.command == 'selftest':
-        _selftest.run(run.REPO,run.find_blender(),run.build_env(),Job,worker_count,memory_pressure,resource_caps,jobs.write_json,args.quick)
+        env = run.build_env()
+        env['BL_LAB_ROOT'] = str(run.PARENT)
+        _selftest.run(kit_env.resolve_home(), run.find_blender(), env, Job, worker_count, memory_pressure,
+                      resource_caps, jobs.write_json, args.quick, repo=run.REPO)
     elif args.command == 'report':
         path = args.out / 'farm_report.json'
         print(summary(read_json(path)))
@@ -1236,4 +1248,3 @@ def main(argv=None):
 
 if __name__ == '__main__':
     main()
-
